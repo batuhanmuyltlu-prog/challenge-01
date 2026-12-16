@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="400" viewBox="0 0 980 400" role="img" aria-labelledby="title desc">
+<title id="title">Bahrirota CNN gecikmesi</title><desc id="desc">O1 üzerinde her yöntem için 1323 ölçüm. En düşük medyan gecikme ONNX CPU ile 0,101 milisaniye.</desc>
+<rect width="980" height="400" rx="18" fill="#102236"/>
+<g font-family="Arial, sans-serif" fill="#f4f8ff">
+<text x="38" y="42" font-size="27" font-weight="700" fill="#edf6fc">Bahrirota CNN  /  Tek pencere gecikmesi</text>
+<text x="38" y="75" font-size="17" font-weight="400" fill="#b8cbdc">T3 Gemstone O1   •   441 pencere × 3 tur   •   Süreler milisaniye cinsinden</text>
+<text x="699" y="119" font-size="17" font-weight="600" fill="#c7d7e6">Medyan</text>
+<text x="842" y="119" font-size="17" font-weight="600" fill="#c7d7e6">P95</text>
+<text x="38" y="162" font-size="19" font-weight="600" fill="#edf6fc">ONNX CPU</text>
+<rect x="208" y="144" width="448" height="22" rx="5" fill="#223b54"/><rect x="208" y="144" width="37.84" height="22" rx="5" fill="#53dfba"/>
+<text x="702" y="162" font-size="21" font-weight="700" fill="#53dfba">0,101</text>
+<text x="842" y="162" font-size="21" font-weight="400" fill="#edf6fc">0,131</text>
+<text x="38" y="215" font-size="19" font-weight="600" fill="#edf6fc">TIDL 8 bit</text>
+<rect x="208" y="197" width="448" height="22" rx="5" fill="#223b54"/><rect x="208" y="197" width="304.56" height="22" rx="5" fill="#89baff"/>
+<text x="702" y="215" font-size="21" font-weight="700" fill="#89baff">0,816</text>
+<text x="842" y="215" font-size="21" font-weight="400" fill="#edf6fc">0,925</text>
+<text x="38" y="268" font-size="19" font-weight="600" fill="#edf6fc">TIDL 16 bit</text>
+<rect x="208" y="250" width="448" height="22" rx="5" fill="#223b54"/><rect x="208" y="250" width="304.86" height="22" rx="5" fill="#89baff"/>
+<text x="702" y="268" font-size="21" font-weight="700" fill="#89baff">0,817</text>
+<text x="842" y="268" font-size="21" font-weight="400" fill="#edf6fc">0,916</text>
+<text x="38" y="321" font-size="19" font-weight="600" fill="#edf6fc">Python CPU</text>
+<rect x="208" y="303" width="448" height="22" rx="5" fill="#223b54"/><rect x="208" y="303" width="405.11" height="22" rx="5" fill="#99a9bd"/>
+<text x="702" y="321" font-size="21" font-weight="700" fill="#99a9bd">1,085</text>
+<text x="842" y="321" font-size="21" font-weight="400" fill="#edf6fc">1,129</text>
+<text x="38" y="373" font-size="17" font-weight="400" fill="#b8cbdc">Çubuklar medyanı gösterir. Ölçüm yalnızca CNN hesabını kapsar. Düşük süre daha iyidir.</text>
+</g></svg>

@@ -1,0 +1,47 @@
+onnx
+CNN motoru ONNX CPU
+tidl16
+CNN motoru TIDL 16 bit
+Final number of subgraphs created are : 1, - Offloaded Nodes - 4, Total Nodes - 4
+
+Canli ONNX CPU
+python3 src/izle.py --adet 80
+
+Canli TIDL 16 bit
+sudo bash -c "source /opt/t3-edgeai-env && python3 -B src/izle.py --motor tidl16 --adet 80"
+
+onnx EK_METRIK_ESIT True MAE 0.03784908940959894 ms 24.30417967346939 26.207852
+['kurulum.log', 'calistirma.log']
+tidl16 EK_METRIK_ESIT True MAE 0.03784908940959894 ms 25.638993242630384 27.545339
+['kurulum.log', 'calistirma.log']
+
+onnx
+[1/1] bahrirota ...
+      basarili: Sicaklik_MAE_30s_C = 0.03784908940959894
+
+Özet:
+  bahrirota  basarili           Sicaklik_MAE_30s_C = 0.03784908940959894
+
+  "gecikme_ort_ms": 24.30417967346939,
+  "gecikme_p95_ms": 26.207852,
+    "cnn_pencere": 441,
+    "cnn_tidl16": 0,
+tidl16
+[1/1] bahrirota ...
+      basarili: Sicaklik_MAE_30s_C = 0.03784908940959894
+
+Özet:
+  bahrirota  basarili           Sicaklik_MAE_30s_C = 0.03784908940959894
+
+  "gecikme_ort_ms": 25.638993242630384,
+  "gecikme_p95_ms": 27.545339,
+    "cnn_pencere": 441,
+    "cnn_tidl16": 1,
+OLCUM_OK
+
+CNN motoru ONNX CPU
+onnx 12 HDC2010_LIVE_OK
+tidl16 12 HDC2010_LIVE_OK
+CNN motoru TIDL 16 bit
+Final number of subgraphs created are : 1, - Offloaded Nodes - 4, Total Nodes - 4
+LIVE_DONE

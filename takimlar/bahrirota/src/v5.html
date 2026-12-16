@@ -1,0 +1,65 @@
+<!doctype html><html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahrirota | V5 deneyi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#183441;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103343;color:white}main,header div{max-width:1100px;margin:auto;padding:24px}
+header div,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header b{letter-spacing:3px}header span{color:#a4e7db;font-size:13px}
+h1{font-size:clamp(24px,4vw,35px);letter-spacing:-1px;margin:0}h2{font-size:18px;margin:0}p{margin:5px 0 15px;color:#506975}
+nav{justify-content:flex-start}button{border:1px solid #cbd8dd;border-radius:8px;background:#fff;color:#1f4756;font:inherit;font-weight:600;padding:9px 14px;cursor:pointer}button[aria-pressed=true]{background:#103343;color:white}
+article,.cards div{background:white;border:1px solid #dbe5e8;border-radius:14px;padding:18px;margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards strong{display:block;font-size:clamp(20px,3vw,30px);letter-spacing:-.6px;color:#047566}
+small{color:#506975}svg{display:block;width:100%;height:255px;margin:12px 0}input{width:100%;accent-color:#007668}select{max-width:100%;font:inherit;padding:8px;border:1px solid #bbcfd7;border-radius:6px;color:inherit;background:white}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:600;margin-top:10px}.legend span:before{content:'━ ';font-weight:900}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{padding:10px 8px;border-bottom:1px solid #e1eaed;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#53717a}tbody tr:last-child{background:#eaf7f4;font-weight:650}footer{font-size:13px;color:#54717c;margin-top:16px}
+@media(max-width:620px){main,header div{padding:13px}.cards{grid-template-columns:1fr 1fr;gap:8px}.cards div{padding:12px;margin-top:6px}.cards div:last-child{grid-column:1/-1}article{padding:12px}button{padding:6px 8px}nav{gap:5px}body{font-size:14px}}
+</style>
+<header><div><b>BAHRİROTA</b><span>O1 · HDC2010 &nbsp; / &nbsp; V5 GELİŞTİRME DENEYİ</span></div></header>
+<main><h1>30 saniye önce ne gördük?</h1>
+<p>İki karttan üç kayıt. Her kayıtta model geçmişi sıfırlandı. Veriler bilgisayarda yeniden işlendi.</p>
+<nav id="tabs" aria-label="Kayıt seç"></nav><div class="cards" id="cards"></div>
+<article><div class="row"><h2>Sıcaklık · °C</h2><select id="event" aria-label="Olay seç"></select></div>
+<div class="legend"><span>Gerçek ölçüm</span><span style="color:#8963c4">V4 tahmini</span><span style="color:#008378">V5 tahmini</span><span style="color:#c96508">Ön uyarı</span><span style="color:#bc374f">Artış</span></div>
+<svg id="plot" role="img" aria-label="Ölçüm ile otuz saniye önce üretilmiş tahminler"></svg>
+<input id="slider" type="range" min="0" aria-label="Gösterilen saniye"><div id="info"></div>
+<small>Çizgiler hedef anında karşılaştırılır. Yeşil alan, tahmin üretilirken bilinen son 300 mutlak hatanın yüzde 90'lık dilimini gösterir. İlk 60 hata birikene kadar alan çizilmez.</small></article>
+<article><h2>Hangi yöntem ne kadar erken uyardı?</h2><div style="overflow:auto"><table><thead><tr><th>Yöntem</th><th>Yakalanan</th><th>Kaçan</th><th>Yanlış</th><th>Açık</th><th>Ön süre</th></tr></thead><tbody id="scores"></tbody></table></div><p id="note"></p><small>Hızlı artış için beşli medyanın 10 saniyede en az 0,08 °C yükselmesini aradık. Bir uyarı yalnızca 1–30 saniye sonrasındaki tek bir olayı yakalayabilir.</small></article>
+<footer>B kartının ilk 5.000 ölçümü eğitimde kullanıldı. Burada ikinci yarı gösteriliyor. Bu kayıtlar üzerinde yöntem seçildiği için yeni bir oturumda ayrıca doğrulama gerekir.</footer></main>
+<script>
+const D=/*DENEY*/{}, $=id=>document.getElementById(id),f=(v,n=3)=>v==null?'—':v.toFixed(n).replace('.',','),sec=i=>Math.floor(i/60)+':'+String(i%60).padStart(2,'0')
+const sets={B5000:'Kart B · 5.000',A600:'Kart A · 600',A300:'Kart A · 300'},labels={sabit:'Sabit süre',uyarlanan:'Uyarlanan · 20 sn',erken:'Uyarlanan · 23 sn',v4_uyari:'V4',uyari:'V5'}
+let s,r
+function choose(k){
+ s=D[k].seri;r=D[k].sonuc
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.value===k)
+ const u=r.uyarilar.uyari,m=r.mae
+ $('cards').innerHTML=[['V5 ortalama mutlak hata',f(m.v5,5)+' °C',r.hedef+' tahmin'],['V4’e göre hata azalması','%'+f(100*(1-m.v5/m.v4),1),'V4 ortalaması '+f(m.v4,5)+' °C'],['Yakalanan artışlar',u.tp+' / '+r.olay.length,f(u.on_sure,1)+' sn önce · '+u.fp+' yanlış uyarı']].map(([a,b,c])=>'<div>'+a+'<strong>'+b+'</strong><small>'+c+'</small></div>').join('')
+ $('scores').innerHTML=Object.entries(labels).map(([id,n])=>{let a=r.uyarilar[id];return '<tr><td>'+n+'</td>'+[a.tp,a.fn,a.fp,a.acik,f(a.on_sure,2)+' sn'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'}).join('')
+ $('note').textContent='Aynı hedeflerde son okumanın hatası '+f(m.t,5)+' °C, yalnız çevrimi öğrenen modelin hatası '+f(m.donem,5)+' °C. Geçmiş hata bandı '+r.bant_n+' hedefin %'+f(r.kapsama*100,1)+' kadarını kapsadı.'
+ const choices=[...u.detay.eslesme.map(([a,b])=>[b,sec(b)+' · '+(b-a)+' sn önce · '+r.kaynak[a]]),...u.detay.kacan.map(i=>[i,sec(i)+' · kaçan artış']),...u.detay.karsiliksiz.map(i=>[i,sec(i)+' · yanlış uyarı']),...u.detay.tamamlanmadi.map(i=>[i,sec(i)+' · açık pencere'])].sort((a,b)=>a[0]-b[0])
+ $('event').innerHTML='<option value="">Zaman çizelgesi</option>'+choices.map(([t,n])=>'<option value="'+t+'">'+n+'</option>').join('')
+ $('slider').max=s.length-1
+ const i=u.detay.eslesme.find(([a])=>r.kaynak[a].startsWith('ikinci'))?.[1]??u.detay.eslesme[0]?.[1]??s.length-1
+ $('event').value=i;$('slider').value=i;draw()
+}
+function draw(){
+ const t=+$('slider').value,g=$('plot'),w=Math.max(260,g.clientWidth),n=w<550?90:180,b=Math.min(s.length-1,Math.max(n,t+Math.floor(n/3))),a=b-n
+ const v=(i,k)=>k===0?s[i][0]:s[i-30]?.[k]??null
+ const ids=Array.from({length:n+1},(_,j)=>a+j),d=ids.flatMap(i=>[v(i,0),v(i,1),v(i,2),v(i,2)==null?null:v(i,2)+(v(i,3)||0),v(i,2)==null?null:v(i,2)-(v(i,3)||0)]).filter(q=>q!=null)
+ const lo=Math.min(...d)-.015,hi=Math.max(...d)+.015,X=i=>51+(w-76)*(i-a)/n,Y=q=>218-(q-lo)*201/(hi-lo)
+ let h=''
+ for(let j=0;j<5;j++){let q=lo+(hi-lo)*j/4;h+='<path stroke="#dee8ea" d="M51 '+Y(q)+'H'+(w-25)+'"/><text x="1" y="'+(Y(q)+4)+'">'+f(q,2)+'</text>'}
+ for(let j=0;j<=n;j+=30)h+='<text x="'+X(a+j)+'" y="242" text-anchor="middle">'+sec(a+j)+'</text>'
+ const band=ids.filter(i=>v(i,3)!=null)
+ if(band.length)h+='<polygon fill="#d6f2ea" opacity=".8" points="'+[...band.map(i=>X(i)+','+Y(v(i,2)+v(i,3))),...band.slice().reverse().map(i=>X(i)+','+Y(v(i,2)-v(i,3)))].join(' ')+'"/>'
+ for(const [list,c] of [[Object.keys(r.kaynak).map(Number),'#c96508'],[r.olay,'#bc374f']])for(const i of list)if(i>=a&&i<=b)h+='<path stroke="'+c+'" stroke-width="2" stroke-dasharray="4 3" d="M'+X(i)+' 8V220"/>'
+ for(const [k,c] of [[1,'#8963c4'],[2,'#008378'],[0,'#183441']])h+='<polyline stroke="'+c+'" stroke-width="2" fill="none" points="'+ids.filter(i=>v(i,k)!=null).map(i=>X(i)+','+Y(v(i,k))).join(' ')+'"/>'
+ g.innerHTML='<g font-size="11" fill="#486678">'+h+'<circle cx="'+X(t)+'" cy="'+Y(v(t,0))+'" r="4" stroke="white" fill="#183441"/></g>'
+ $('info').textContent=sec(t)+'  ·  Ölçüm '+f(v(t,0))+' °C  ·  V4 '+f(v(t,1))+'  ·  V5 '+f(v(t,2))
+}
+for(const [k,label] of Object.entries(sets)){const b=document.createElement('button');b.textContent=label;b.value=k;b.onclick=()=>choose(k);$('tabs').append(b)}
+$('event').onchange=()=>{if($('event').value!==''){$('slider').value=$('event').value;draw()}}
+$('slider').oninput=()=>{$('event').value='';draw()}
+window.onresize=draw;choose('B5000')
+</script></html>

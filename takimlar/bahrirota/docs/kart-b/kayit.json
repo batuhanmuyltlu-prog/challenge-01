@@ -1,0 +1,21 @@
+{
+  "name": "hdc2010",
+  "in_temp_scale": "2.517700195",
+  "in_temp_offset": "-15887.515151",
+  "in_humidityrelative_scale": "1.525878906",
+  "kod": "B",
+  "zaman": [
+    "2026-12-15T14:52:34.920600+03:00",
+    "1 OK 2026-12-15T15:09:13.926528+03:00",
+    "2 OK 2026-12-15T15:25:53.926266+03:00",
+    "3 OK 2026-12-15T15:42:33.926464+03:00",
+    "4 OK 2026-12-15T15:59:13.926396+03:00",
+    "5 OK 2026-12-15T16:15:53.926348+03:00",
+    "6 OK 2026-12-15T16:32:33.926250+03:00",
+    "7 OK 2026-12-15T16:49:13.926250+03:00",
+    "8 OK 2026-12-15T17:05:53.926486+03:00",
+    "9 OK 2026-12-15T17:22:33.926246+03:00",
+    "10 OK 2026-12-15T17:39:13.926270+03:00"
+  ],
+  "kayit": "from pathlib import Path\nimport time,csv,datetime\ns,=[p.parent for p in Path('/sys/bus/iio/devices').glob('iio:device*/name') if p.read_text().strip()=='hdc2010']\nz=list(Path('/sys/class/thermal').glob('thermal_zone*/temp'))\nlast=None\nbase=time.monotonic()\nprint(datetime.datetime.now().astimezone().isoformat(),flush=True)\nfor n in range(10):\n with open('blok%02d.csv'%(n+1),'x',buffering=1) as f:\n  w=csv.writer(f,lineterminator='\\n');w.writerow(['s','t_raw','rh_raw','soc_mc','cpu_100','lag_ms'])\n  for i in range(1000):\n   goal=base+1000*n+i\n   time.sleep(max(0,goal-time.monotonic()))\n   t,h=[int((s/x).read_text()) for x in ('in_temp_raw','in_humidityrelative_raw')]\n   lag=round(1000*(time.monotonic()-goal))\n   a=list(map(int,Path('/proc/stat').read_text().splitlines()[0].split()[1:9]))\n   k,idle=sum(a),sum(a[3:5]);cpu=-1 if not last or k<=last[0] else round(10000*(1-(idle-last[1])/(k-last[0])))\n   last=k,idle\n   w.writerow([i,t,h,max((int(p.read_text()) for p in z),default=-1),cpu,lag])\n   if lag>500: print('Gecikme',n+1,i,lag,flush=True);base=time.monotonic()-1000*n-i\n print(n+1,'OK',datetime.datetime.now().astimezone().isoformat(),flush=True)\n"
+}

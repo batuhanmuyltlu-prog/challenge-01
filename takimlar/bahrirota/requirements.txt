@@ -1,1 +1,2 @@
-numpy==1.26.4
+# O1'de NumPy ve TI ONNX Runtime, t3-gem-o1-edgeai 11.0 ile gelir.
+# Kartta PyPI onnxruntime kurmak TI sağlayıcısını gölgeleyebilir.

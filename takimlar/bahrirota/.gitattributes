@@ -1,0 +1,7 @@
+# Deney ve model özetlerini korumak için depodaki satır sonlarını sakla.
+* -text
+*.md text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.onnx binary
+*.bin binary

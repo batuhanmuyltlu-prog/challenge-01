@@ -1,0 +1,9 @@
+sonuc.json
+oturum*.csv
+olcum.csv
+olcum.csv.json
+oturum*.csv.json
+.venv/
+training/tekrar/
+tekrar/
+.DS_Store
