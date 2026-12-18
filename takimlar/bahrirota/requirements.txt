@@ -1,1 +1,1 @@
-numpy==1.26.4
+# O1 referans ortamındaki NumPy ve TI ONNX Runtime kullanılır.
